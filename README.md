@@ -154,10 +154,17 @@ dual-licensed server). Each package connects to `https://mcp.permahost.io/mcp`:
 | Codex | `codex plugin marketplace add tmphost/permahost`, then `codex plugin add permahost@permahost` |
 | Cursor | import this repository as a marketplace (`.cursor-plugin/marketplace.json`) |
 | Gemini CLI | `gemini extensions install https://github.com/tmphost/permahost` |
+| [mesher](https://mesher.sh) | `mesher install https://mcp.permahost.io/mcp`, or Discover › Remote MCP |
 
 `backend/internal/handler/mcp/plugin_docs_test.go` fails the build when a
 plugin's docs miss a tool, quote other prices than the server charges, or
 point at another MCP URL.
+
+[remote-connector.json](remote-connector.json) lists this repository in
+mesher's [connector catalog](https://github.com/agentrq/mesher-connectors#catalog)
+as a remote MCP server, together with the repository's
+`mesher-remote-connector` topic. The same test keeps it valid by the
+catalog's rules and pointed at the plugins' MCP URL.
 
 ## Setup page
 

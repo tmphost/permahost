@@ -217,3 +217,38 @@ func TestPluginLicense(t *testing.T) {
 		assert.Equal(t, "Apache-2.0", m.License, manifest)
 	}
 }
+
+// remote-connector.json lists this repository in mesher's connector catalog
+// (github.com/agentrq/mesher-connectors) as a remote MCP server. Check it by
+// the catalog's rules: only known keys, an https url without a fragment, a
+// group and category from mesher's table, a connector name, and a title and
+// description within their limits.
+func TestRemoteConnector(t *testing.T) {
+	raw := []byte(readFile(t, filepath.Join(repoRoot(t), "remote-connector.json")))
+
+	var keys map[string]any
+	require.NoError(t, json.Unmarshal(raw, &keys))
+	for key := range keys {
+		assert.Contains(t, []string{"url", "group", "category", "name", "title", "description"}, key)
+	}
+
+	var rc struct {
+		URL         string `json:"url"`
+		Group       string `json:"group"`
+		Category    string `json:"category"`
+		Name        string `json:"name"`
+		Title       string `json:"title"`
+		Description string `json:"description"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &rc))
+	assert.Equal(t, _pluginMCPURL, rc.URL)
+	assert.Equal(t, "productivity", rc.Group)
+	assert.Equal(t, "cloud-storage", rc.Category)
+	assert.Regexp(t, `^[a-z][a-z0-9-]*$`, rc.Name)
+	assert.Equal(t, "permahost", rc.Name)
+	for text, limit := range map[string]int{rc.Title: 128, rc.Description: 4096} {
+		trimmed := strings.TrimSpace(text)
+		assert.NotEmpty(t, trimmed)
+		assert.LessOrEqual(t, len([]rune(trimmed)), limit)
+	}
+}
